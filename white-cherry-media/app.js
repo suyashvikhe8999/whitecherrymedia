@@ -355,7 +355,7 @@
 
     try {
       await fetch(
-        "https://script.google.com/macros/s/AKfycbxWinDT72novrZ9hclm220fVFpuNk09XNG3Vy9Nt09YszXGB01aACSg3Ybo5noLubkQk/exec",
+        "https://script.google.com/macros/s/AKfycbxWinDT72novrZ9hclm220fVFpuNkXNG3Vy9Nt09YszXGB01aACSg3Ybo5noLubkQk/exec",
         {
           method: "POST",
           mode: "no-cors",
