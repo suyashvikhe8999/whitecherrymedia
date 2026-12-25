@@ -322,49 +322,63 @@
   };
 
   function setupBriefForm() {
-    document.getElementById("brief-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = document.getElementById("inp-name").value.trim();
-      const email = document.getElementById("inp-email").value.trim();
-      const service = document.getElementById("inp-service").value;
-      const message = document.getElementById("inp-message").value.trim();
-      const nichesText = selectedFormNiches.size
-        ? [...selectedFormNiches].join(", ")
-        : "Not specified";
+  const form = document.getElementById("brief-form");
+  let submitting = false;
 
-      const roleLabel = formRole === "brand" ? "Brand Campaign Inquiry" : "Creator / Editor Application";
-      const subject = `[White Cherry Media] ${roleLabel} — ${service} (${name})`;
-      const bodyLines = [
-        `Hi White Cherry Media team,`,
-        ``,
-        `Type: ${roleLabel}`,
-        `Name / Brand: ${name}`,
-        `Reply Email: ${email}`,
-        `Service / Track: ${service}`,
-        `Target Niche(s): ${nichesText}`,
-        ``,
-        `Details:`,
-        message || "(Please share next steps and availability.)",
-        ``,
-        `Best regards,`,
-        name
-      ];
-      const body = bodyLines.join("\n");
-      const to = CFG.socials.gmail.address;
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
 
-      const gmailUrl =
-        `https://mail.google.com/mail/?view=cm&fs=1` +
-        `&to=${encodeURIComponent(to)}` +
-        `&su=${encodeURIComponent(subject)}` +
-        `&body=${encodeURIComponent(body)}`;
+    if (submitting) return;
 
-      const win = window.open(gmailUrl, "_blank", "noopener,noreferrer");
-      if (!win) {
-        window.location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      }
-      showToast("Opening your pre-filled Gmail draft!");
+    const button = form.querySelector('button[type="submit"]');
+    const original = button.textContent;
+
+    const data = new URLSearchParams({
+      role: formRole === "brand"
+        ? "Brand Campaign Inquiry"
+        : "Creator / Editor Application",
+
+      name: document.getElementById("inp-name").value.trim(),
+
+      email: document.getElementById("inp-email").value.trim(),
+
+      service: document.getElementById("inp-service").value,
+
+      niches: [...selectedFormNiches].join(", ") || "Not specified",
+
+      message: document.getElementById("inp-message").value.trim()
     });
-  }
+
+    submitting = true;
+    button.disabled = true;
+    button.textContent = "Submitting...";
+
+    try {
+      await fetch(
+        "https://script.google.com/macros/s/AKfycbxWinDT72novrZ9hclm220fVFpuNk09XNG3Vy9Nt09YszXGB01aACSg3Ybo5noLubkQk/exec",
+        {
+          method: "POST",
+          mode: "no-cors",
+          body: data
+        }
+      );
+
+      showToast("Enquiry submitted successfully!");
+
+      form.reset();
+      selectedFormNiches.clear();
+      renderFormNiches();
+
+    } catch (error) {
+      showToast("Something went wrong. Please try again.");
+      console.error(error);
+    } finally {
+      submitting = false;
+      button.disabled = false;
+      button.textContent = original;
+    }
+  });
+}
 
   function setupNavigationAndEffects() {
     const header = document.getElementById("site-header");
